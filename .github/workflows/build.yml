@@ -22,8 +22,7 @@ jobs:
 
       - name: Compiler le fichier .prg
         run: |
-          echo "" >> monkey.jungle
-          echo "project.typecheck = 0" >> monkey.jungle
+          sed -i 's/project\.typecheck.*/project.typecheck = 0/g' monkey.jungle
           monkeyc -d instinct3solar45mm -f monkey.jungle -o bin/garmingotchi.prg -y developer_key.der -l 0
 
       - name: Mettre le fichier à disposition
