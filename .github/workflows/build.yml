@@ -1,0 +1,36 @@
+name: Build GarminGotchi 50mm
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/matco/connectiq-tester:latest
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Adapter pour Instinct 3 Solar 50mm
+        run: |
+          cp -r resources-instinct3solar45mm resources-instinct3solar50mm
+          sed -i 's/instinct3solar45mm/instinct3solar50mm/g' manifest.xml monkey.jungle
+          mkdir -p bin
+
+      - name: Générer la clé développeur
+        run: |
+          openssl genrsa -out developer_key.pem 4096
+          openssl pkcs8 -topk8 -inform PEM -outform DER -in developer_key.pem -out developer_key.der -nocrypt
+
+      - name: Compiler le fichier .prg
+        run: |
+          monkeyc -d instinct3solar50mm -f monkey.jungle -o bin/garmingotchi.prg -y developer_key.der
+
+      - name: Mettre le fichier à disposition
+        uses: actions/upload-artifact@v4
+        with:
+          name: garmingotchi-50mm
+          path: bin/garmingotchi.prg
